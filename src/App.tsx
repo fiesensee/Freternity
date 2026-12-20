@@ -23,6 +23,7 @@ import {
   DrillSetupCard,
   PracticeHud,
 } from './components/practice';
+import { TheoryView } from './components/theory';
 
 export const App: FC = () => {
   const exploreViewState = useFretboardStore((s) => s.viewState);
@@ -45,7 +46,7 @@ export const App: FC = () => {
   const setInputMode = usePracticeStore((s) => s.setInputMode);
   const rhythmSpec = usePracticeStore((s) => s.engine.currentChallenge?.rhythm);
 
-  const [activeTab, setActiveTab] = useState<'explore' | 'practice'>('explore');
+  const [activeTab, setActiveTab] = useState<'explore' | 'practice' | 'theory'>('explore');
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [isTunerOpen, setIsTunerOpen] = useState(false);
@@ -60,6 +61,14 @@ export const App: FC = () => {
     // Don't keep the microphone open outside of practice
     setInputMode('POINTER');
     setActiveTab('explore');
+  };
+
+  const handleSwitchToTheory = () => {
+    if (isPracticing) {
+      stopPractice();
+    }
+    setInputMode('POINTER');
+    setActiveTab('theory');
   };
 
   // If practicing, project the practice board state; otherwise explore state
@@ -187,6 +196,16 @@ export const App: FC = () => {
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               )}
             </button>
+            <button
+              onClick={handleSwitchToTheory}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                activeTab === 'theory' && !isPracticing
+                  ? 'bg-sky-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Theory
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -247,6 +266,11 @@ export const App: FC = () => {
             <SentenceBar />
             <ScaleFinderPanel />
           </>
+        )}
+
+        {/* Theory: circle of fifths explorer and quiz */}
+        {activeTab === 'theory' && !isPracticing && (
+          <TheoryView onOpenInExplore={() => setActiveTab('explore')} />
         )}
 
         {/* Responsive SVG Fretboard (shown in explore or while practicing) */}
