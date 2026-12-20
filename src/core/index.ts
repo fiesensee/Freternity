@@ -7,3 +7,5 @@ export * from './fretboardProjector';
 export * from './stringNumbering';
 export * from './cagedChordShapes';
 export * from './pitch/tuner';
+export * from './circleOfFifths';
+export * from './circleQuiz';
